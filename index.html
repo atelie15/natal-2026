@@ -92,15 +92,17 @@ footer .marca{font-size:1.35rem}
 .barra .tot small{display:block;opacity:.85;font-size:.9rem}
 .barra .tot b{font-size:1.25rem;color:var(--ouro)}
 .barra .btn{padding:12px 18px;background:var(--ouro);color:var(--verde)}
-body.tem-itens footer{padding-bottom:96px}
+body.tem-itens > footer{padding-bottom:96px}
 .fundo{position:fixed;inset:0;background:rgba(10,30,20,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .fundo.on{opacity:1;pointer-events:auto}
-.painel{position:fixed;z-index:61;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--papel);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.painel{position:fixed;z-index:61;right:0;top:0;bottom:0;height:100%;height:100dvh;width:min(420px,100%);background:var(--papel);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
 .painel.on{transform:none}
 .painel header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #eee3cf;padding-top:calc(18px + env(safe-area-inset-top,0px))}
 .painel h2{font-family:var(--f-display);font-weight:400;color:var(--verde);font-size:1.7rem}
 .fechar{background:none;border:0;font-size:2rem;line-height:1;cursor:pointer;color:var(--suave);padding:4px 8px}
-.itens{flex:1;overflow:auto;padding:8px 20px;list-style:none}
+.rolar{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.itens{padding:8px 20px;list-style:none}
+.comprador{padding:8px 20px 20px}
 .item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid #f0e8d8;align-items:center}
 .item .nome{font-weight:700;color:var(--verde)}
 .item .sub{color:var(--suave);font-size:.92rem}
@@ -111,15 +113,15 @@ body.tem-itens footer{padding-bottom:96px}
 .vazio{color:var(--suave);text-align:center;padding:40px 0}
 .painel footer{all:unset;display:block;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid #eee3cf;background:var(--creme)}
 .painel label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--verde)}
-.painel input{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #d8cdb7;border-radius:10px;margin-bottom:14px;background:#fff}
+.painel input{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #d8cdb7;border-radius:10px;background:#fff}
 .linha-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-weight:700}
 .linha-total b{font-size:1.4rem;color:var(--vermelho)}
 .painel .btn-wa{width:100%}
 .painel .btn-wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .continuar{display:block;width:100%;margin-top:8px;background:none;border:0;font:inherit;color:var(--suave);cursor:pointer;padding:8px;text-decoration:underline}
-.de{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.de label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.88rem;color:var(--suave);margin:0}
-.de label span{flex:none;width:74px}
+.de{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin-top:6px;background:#f6efe0;border-radius:12px;padding:10px}
+.de label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.92rem;color:var(--verde);margin:0}
+.de label span{flex:none;white-space:nowrap;min-width:36px}
 .de input{margin:0;padding:8px 10px;font-size:.95rem;flex:1;min-width:0}
 .dica{font-size:.85rem;color:var(--suave);padding:10px 0 0}
 </style>
@@ -289,10 +291,14 @@ body.tem-itens footer{padding-bottom:96px}
 <div class="fundo" id="fundo"></div>
 <aside class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="t-car" aria-hidden="true">
   <header><h2 id="t-car">Seu carrinho</h2><button type="button" class="fechar" id="fechar" aria-label="Fechar carrinho">×</button></header>
-  <ul class="itens" id="itens"></ul>
+  <div class="rolar">
+    <ul class="itens" id="itens"></ul>
+    <div class="comprador">
+      <label for="nome">Seu nome (de quem está comprando)</label>
+      <input id="nome" type="text" autocomplete="name" placeholder="Como devemos te chamar?">
+    </div>
+  </div>
   <footer>
-    <label for="nome">Seu nome</label>
-    <input id="nome" type="text" autocomplete="name" placeholder="Como devemos te chamar?">
     <div class="linha-total"><span id="qtd2">0 cards</span><b id="total2">R$ 0,00</b></div>
     <a class="btn btn-wa" id="enviar" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
     <button type="button" class="continuar" id="continuar">Continuar escolhendo</button>
