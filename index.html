@@ -83,17 +83,40 @@ footer{background:var(--verde);color:#cfe0d6;text-align:center;padding:26px 0;fo
 footer .marca{font-size:1.35rem}
 
 .btn.pick{background:#fff;color:var(--verde);border:2px solid var(--verde-2)}
-.btn.pick[aria-pressed="true"]{background:var(--verde-2);color:#fff}
-.btn.pick[aria-pressed="true"]::before{content:"✓ "}
+.btn.pick.ok{background:var(--verde-2);color:#fff}
 .card.sel{outline:3px solid var(--verde-2);outline-offset:-3px}
-.carrinho{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--verde);color:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(110%);transition:transform .25s;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
-.carrinho.on{transform:none}
-.carrinho .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.carrinho .tot{line-height:1.25}
-.carrinho .tot small{display:block;opacity:.85;font-size:.9rem}
-.carrinho .tot b{font-size:1.25rem;color:var(--ouro)}
-.carrinho .btn{padding:12px 18px}
-body.tem-carrinho footer{padding-bottom:96px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--verde);color:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(110%);transition:transform .25s;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.barra.on{transform:none}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barra .tot{line-height:1.25}
+.barra .tot small{display:block;opacity:.85;font-size:.9rem}
+.barra .tot b{font-size:1.25rem;color:var(--ouro)}
+.barra .btn{padding:12px 18px;background:var(--ouro);color:var(--verde)}
+body.tem-itens footer{padding-bottom:96px}
+.fundo{position:fixed;inset:0;background:rgba(10,30,20,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.fundo.on{opacity:1;pointer-events:auto}
+.painel{position:fixed;z-index:61;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--papel);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.painel.on{transform:none}
+.painel header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #eee3cf;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.painel h2{font-family:var(--f-display);font-weight:400;color:var(--verde);font-size:1.7rem}
+.fechar{background:none;border:0;font-size:2rem;line-height:1;cursor:pointer;color:var(--suave);padding:4px 8px}
+.itens{flex:1;overflow:auto;padding:8px 20px;list-style:none}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid #f0e8d8;align-items:center}
+.item .nome{font-weight:700;color:var(--verde)}
+.item .sub{color:var(--suave);font-size:.92rem}
+.qtd{display:flex;align-items:center;gap:6px}
+.qtd button{width:34px;height:34px;border-radius:50%;border:2px solid var(--verde-2);background:#fff;color:var(--verde);font-size:1.2rem;font-weight:800;cursor:pointer;line-height:1}
+.qtd span{min-width:24px;text-align:center;font-weight:800}
+.remover{grid-column:1;justify-self:start;background:none;border:0;color:var(--vermelho);font:inherit;font-size:.88rem;cursor:pointer;text-decoration:underline;padding:0}
+.vazio{color:var(--suave);text-align:center;padding:40px 0}
+.painel footer{all:unset;display:block;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid #eee3cf;background:var(--creme)}
+.painel label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px;color:var(--verde)}
+.painel input{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #d8cdb7;border-radius:10px;margin-bottom:14px;background:#fff}
+.linha-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-weight:700}
+.linha-total b{font-size:1.4rem;color:var(--vermelho)}
+.painel .btn-wa{width:100%}
+.painel .btn-wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.continuar{display:block;width:100%;margin-top:8px;background:none;border:0;font:inherit;color:var(--suave);cursor:pointer;padding:8px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -120,7 +143,7 @@ body.tem-carrinho footer{padding-bottom:96px}
   <div class="wrap">
     <div class="titulo">
       <h2>Escolha o seu card</h2>
-      <p>Toque em “Escolher” nos cards que quiser. Pode escolher mais de um!</p>
+      <p>Adicione ao carrinho quantos cards quiser e envie o pedido pelo WhatsApp.</p>
     </div>
     <div class="grade">
 
@@ -139,7 +162,7 @@ body.tem-carrinho footer{padding-bottom:96px}
         </div>
         <div class="info">
           <h3>Árvore Dourada</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Árvore Dourada" aria-pressed="false">Escolher</button></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Árvore Dourada">Adicionar</button></div>
         </div>
       </article>
 
@@ -162,7 +185,7 @@ body.tem-carrinho footer{padding-bottom:96px}
         </div>
         <div class="info">
           <h3>Estrela Guia</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Estrela Guia" aria-pressed="false">Escolher</button></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Estrela Guia">Adicionar</button></div>
         </div>
       </article>
 
@@ -185,7 +208,7 @@ body.tem-carrinho footer{padding-bottom:96px}
         </div>
         <div class="info">
           <h3>Guirlanda de Paz</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Guirlanda de Paz" aria-pressed="false">Escolher</button></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Guirlanda de Paz">Adicionar</button></div>
         </div>
       </article>
 
@@ -214,7 +237,7 @@ body.tem-carrinho footer{padding-bottom:96px}
         </div>
         <div class="info">
           <h3>Noite de Belém</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Noite de Belém" aria-pressed="false">Escolher</button></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Noite de Belém">Adicionar</button></div>
         </div>
       </article>
 
@@ -226,8 +249,8 @@ body.tem-carrinho footer{padding-bottom:96px}
   <div class="wrap">
     <div class="titulo"><h2>Como funciona</h2></div>
     <div class="passos">
-      <div class="passo"><h3>Escolha o card</h3><p>Toque em “Escolher” em um ou mais cards. O total aparece embaixo da tela.</p></div>
-      <div class="passo"><h3>Fale no WhatsApp</h3><p>Toque em “Enviar pedido”. A lista dos cards e o total já vão prontos. Combine o pagamento.</p></div>
+      <div class="passo"><h3>Escolha o card</h3><p>Toque em “Adicionar” nos cards que quiser. Eles vão para o seu carrinho.</p></div>
+      <div class="passo"><h3>Fale no WhatsApp</h3><p>Abra o carrinho, confira as quantidades e toque em “Enviar pelo WhatsApp”. Combine o pagamento.</p></div>
       <div class="passo"><h3>Receba e envie</h3><p>Você recebe a imagem do card no seu WhatsApp, pronta para mandar para quem quiser.</p></div>
     </div>
   </div>
@@ -251,48 +274,90 @@ body.tem-carrinho footer{padding-bottom:96px}
   Cards de Natal 2026 · Pedidos pelo WhatsApp (77) 99170-1194
 </footer>
 
-<div class="carrinho" id="carrinho" aria-live="polite">
+<div class="barra" id="barra">
   <div class="wrap">
-    <div class="tot"><small id="qtd">1 card escolhido</small><b id="total">R$ 15,15</b></div>
-    <a class="btn btn-wa" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido</a>
+    <div class="tot"><small id="qtd">1 card no carrinho</small><b id="total">R$ 15,15</b></div>
+    <button type="button" class="btn" id="abrir">🛒 Ver carrinho</button>
   </div>
 </div>
 
+<div class="fundo" id="fundo"></div>
+<aside class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="t-car" aria-hidden="true">
+  <header><h2 id="t-car">Seu carrinho</h2><button type="button" class="fechar" id="fechar" aria-label="Fechar carrinho">×</button></header>
+  <ul class="itens" id="itens"></ul>
+  <footer>
+    <label for="nome">Seu nome</label>
+    <input id="nome" type="text" autocomplete="name" placeholder="Como devemos te chamar?">
+    <div class="linha-total"><span id="qtd2">0 cards</span><b id="total2">R$ 0,00</b></div>
+    <a class="btn btn-wa" id="enviar" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button type="button" class="continuar" id="continuar">Continuar escolhendo</button>
+  </footer>
+</aside>
+
 <script>
 (function(){
-  var NUM="5577991701194",PRECO=1515,sel=[];
+  var NUM="5577991701194",PRECO=1515,car={},ordem=[];
+  function $(i){return document.getElementById(i)}
   function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
+  function total(){var n=0;ordem.forEach(function(c){n+=car[c]});return n}
+  function plural(n){return n+(n>1?" cards":" card")}
   function msg(){
-    if(!sel.length) return "Olá! Quero comprar cards de Natal.";
-    var t="Olá! Quero estes cards de Natal:\n";
-    sel.forEach(function(c){t+="• "+c+"\n"});
-    t+="\n"+sel.length+(sel.length>1?" cards":" card")+" — total "+brl(PRECO*sel.length);
-    return t;
+    var n=total(),nome=$("nome").value.trim();
+    if(!n) return "Olá! Quero comprar cards de Natal.";
+    var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero estes cards de Natal:\n";
+    ordem.forEach(function(c){t+="• "+car[c]+"x "+c+" — "+brl(PRECO*car[c])+"\n"});
+    return t+"\nTotal: "+plural(n)+" — "+brl(PRECO*n);
   }
   function link(){return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg())}
-  function atualiza(){
-    var n=sel.length;
-    document.getElementById("qtd").textContent=n+(n>1?" cards escolhidos":" card escolhido");
-    document.getElementById("total").textContent=brl(PRECO*n);
-    document.getElementById("carrinho").classList.toggle("on",n>0);
-    document.body.classList.toggle("tem-carrinho",n>0);
-    var h=link();
-    document.getElementById("enviar").href=h;
+  function mudar(c,d){
+    if(!car[c]){car[c]=0;ordem.push(c)}
+    car[c]+=d;
+    if(car[c]<=0){delete car[c];ordem.splice(ordem.indexOf(c),1)}
+    desenha();
+  }
+  function desenha(){
+    var n=total();
+    $("qtd").textContent=plural(n)+" no carrinho";
+    $("total").textContent=$("total2").textContent=brl(PRECO*n);
+    $("qtd2").textContent=plural(n);
+    $("barra").classList.toggle("on",n>0);
+    document.body.classList.toggle("tem-itens",n>0);
+    var ul=$("itens");ul.innerHTML="";
+    if(!n){ul.innerHTML='<li class="vazio">Seu carrinho está vazio.</li>'}
+    ordem.forEach(function(c){
+      var li=document.createElement("li");li.className="item";
+      li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button>';
+      li.querySelector(".nome").textContent=c;
+      li.querySelector(".sub").textContent=car[c]+" × "+brl(PRECO)+" = "+brl(PRECO*car[c]);
+      li.querySelector(".qtd span").textContent=car[c];
+      var bs=li.querySelectorAll(".qtd button");
+      bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
+      li.querySelector(".remover").onclick=function(){mudar(c,-car[c])};
+      ul.appendChild(li);
+    });
+    document.querySelectorAll(".pick").forEach(function(b){
+      var c=b.getAttribute("data-pick"),q=car[c]||0;
+      b.textContent=q?"No carrinho ("+q+") +":"Adicionar";
+      b.classList.toggle("ok",q>0);
+      b.closest(".card").classList.toggle("sel",q>0);
+    });
+    $("enviar").setAttribute("aria-disabled",n?"false":"true");
+    var h=link();$("enviar").href=h;
     document.querySelectorAll("a[data-card]").forEach(function(a){a.href=h});
   }
-  document.querySelectorAll("a[data-card]").forEach(function(a){a.target="_blank";a.rel="noopener"});
-  document.querySelectorAll(".pick").forEach(function(b){
-    b.addEventListener("click",function(){
-      var c=b.getAttribute("data-pick"),i=sel.indexOf(c);
-      if(i<0)sel.push(c);else sel.splice(i,1);
-      var on=i<0;
-      b.setAttribute("aria-pressed",on);
-      b.textContent=on?"Escolhido":"Escolher";
-      b.closest(".card").classList.toggle("sel",on);
-      atualiza();
-    });
+  function abre(){$("painel").classList.add("on");$("fundo").classList.add("on");$("painel").setAttribute("aria-hidden","false");$("fechar").focus()}
+  function fecha(){$("painel").classList.remove("on");$("fundo").classList.remove("on");$("painel").setAttribute("aria-hidden","true")}
+  $("abrir").onclick=abre;$("fechar").onclick=fecha;$("fundo").onclick=fecha;$("continuar").onclick=fecha;
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")fecha()});
+  $("nome").addEventListener("input",function(){$("enviar").href=link()});
+  document.querySelectorAll("a[data-card]").forEach(function(a){
+    a.target="_blank";a.rel="noopener";
+    a.addEventListener("click",function(e){if(total()){e.preventDefault();abre()}});
   });
-  atualiza();
+  document.querySelectorAll(".pick").forEach(function(b){
+    b.addEventListener("click",function(){mudar(b.getAttribute("data-pick"),1)});
+  });
+  desenha();
   var b=document.getElementById("copy-num");
   b.addEventListener("click",function(){
     function done(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar número"},2000)}
