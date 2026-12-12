@@ -117,6 +117,11 @@ body.tem-itens footer{padding-bottom:96px}
 .painel .btn-wa{width:100%}
 .painel .btn-wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .continuar{display:block;width:100%;margin-top:8px;background:none;border:0;font:inherit;color:var(--suave);cursor:pointer;padding:8px;text-decoration:underline}
+.de{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.de label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.88rem;color:var(--suave);margin:0}
+.de label span{flex:none;width:74px}
+.de input{margin:0;padding:8px 10px;font-size:.95rem;flex:1;min-width:0}
+.dica{font-size:.85rem;color:var(--suave);padding:10px 0 0}
 </style>
 </head>
 <body>
@@ -250,7 +255,7 @@ body.tem-itens footer{padding-bottom:96px}
     <div class="titulo"><h2>Como funciona</h2></div>
     <div class="passos">
       <div class="passo"><h3>Escolha o card</h3><p>Toque em “Adicionar” nos cards que quiser. Eles vão para o seu carrinho.</p></div>
-      <div class="passo"><h3>Fale no WhatsApp</h3><p>Abra o carrinho, confira as quantidades e toque em “Enviar pelo WhatsApp”. Combine o pagamento.</p></div>
+      <div class="passo"><h3>Fale no WhatsApp</h3><p>Abra o carrinho, escreva o nome de quem envia cada card e toque em “Enviar pelo WhatsApp”. Combine o pagamento.</p></div>
       <div class="passo"><h3>Receba e envie</h3><p>Você recebe a imagem do card no seu WhatsApp, pronta para mandar para quem quiser.</p></div>
     </div>
   </div>
@@ -299,20 +304,25 @@ body.tem-itens footer{padding-bottom:96px}
   var NUM="5577991701194",PRECO=1515,car={},ordem=[];
   function $(i){return document.getElementById(i)}
   function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
-  function total(){var n=0;ordem.forEach(function(c){n+=car[c]});return n}
+  function total(){var n=0;ordem.forEach(function(c){n+=car[c].length});return n}
   function plural(n){return n+(n>1?" cards":" card")}
   function msg(){
     var n=total(),nome=$("nome").value.trim();
     if(!n) return "Olá! Quero comprar cards de Natal.";
     var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero estes cards de Natal:\n";
-    ordem.forEach(function(c){t+="• "+car[c]+"x "+c+" — "+brl(PRECO*car[c])+"\n"});
+    ordem.forEach(function(c){
+      var l=car[c];
+      t+="\n• "+l.length+"x "+c+" — "+brl(PRECO*l.length)+"\n";
+      l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+"De: "+(de.trim()||"(sem nome)")+"\n"});
+    });
     return t+"\nTotal: "+plural(n)+" — "+brl(PRECO*n);
   }
   function link(){return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg())}
+  function atualizaLink(){var h=link();$("enviar").href=h;document.querySelectorAll("a[data-card]").forEach(function(a){a.href=h})}
   function mudar(c,d){
-    if(!car[c]){car[c]=0;ordem.push(c)}
-    car[c]+=d;
-    if(car[c]<=0){delete car[c];ordem.splice(ordem.indexOf(c),1)}
+    if(!car[c]){car[c]=[];ordem.push(c)}
+    if(d>0){for(var i=0;i<d;i++)car[c].push("")}else{car[c].splice(car[c].length+d,-d)}
+    if(!car[c].length){delete car[c];ordem.splice(ordem.indexOf(c),1)}
     desenha();
   }
   function desenha(){
@@ -324,32 +334,40 @@ body.tem-itens footer{padding-bottom:96px}
     document.body.classList.toggle("tem-itens",n>0);
     var ul=$("itens");ul.innerHTML="";
     if(!n){ul.innerHTML='<li class="vazio">Seu carrinho está vazio.</li>'}
+    else{var d=document.createElement("li");d.className="dica";d.textContent="Escreva em “De:” o nome de quem está enviando cada card. Ele vai aparecer no card.";ul.appendChild(d)}
     ordem.forEach(function(c){
-      var li=document.createElement("li");li.className="item";
-      li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button>';
+      var l=car[c],li=document.createElement("li");li.className="item";
+      li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button><div class="de"></div>';
       li.querySelector(".nome").textContent=c;
-      li.querySelector(".sub").textContent=car[c]+" × "+brl(PRECO)+" = "+brl(PRECO*car[c]);
-      li.querySelector(".qtd span").textContent=car[c];
+      li.querySelector(".sub").textContent=l.length+" × "+brl(PRECO)+" = "+brl(PRECO*l.length);
+      li.querySelector(".qtd span").textContent=l.length;
       var bs=li.querySelectorAll(".qtd button");
       bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
-      li.querySelector(".remover").onclick=function(){mudar(c,-car[c])};
+      li.querySelector(".remover").onclick=function(){mudar(c,-l.length)};
+      var box=li.querySelector(".de");
+      l.forEach(function(v,i){
+        var lb=document.createElement("label"),sp=document.createElement("span"),inp=document.createElement("input");
+        sp.textContent=l.length>1?"Card "+(i+1)+" De:":"De:";
+        inp.type="text";inp.placeholder="Nome de quem envia";inp.value=v;inp.maxLength=60;
+        inp.addEventListener("input",function(){l[i]=inp.value;atualizaLink()});
+        lb.appendChild(sp);lb.appendChild(inp);box.appendChild(lb);
+      });
       ul.appendChild(li);
     });
     document.querySelectorAll(".pick").forEach(function(b){
-      var c=b.getAttribute("data-pick"),q=car[c]||0;
+      var c=b.getAttribute("data-pick"),q=car[c]?car[c].length:0;
       b.textContent=q?"No carrinho ("+q+") +":"Adicionar";
       b.classList.toggle("ok",q>0);
       b.closest(".card").classList.toggle("sel",q>0);
     });
     $("enviar").setAttribute("aria-disabled",n?"false":"true");
-    var h=link();$("enviar").href=h;
-    document.querySelectorAll("a[data-card]").forEach(function(a){a.href=h});
+    atualizaLink();
   }
   function abre(){$("painel").classList.add("on");$("fundo").classList.add("on");$("painel").setAttribute("aria-hidden","false");$("fechar").focus()}
   function fecha(){$("painel").classList.remove("on");$("fundo").classList.remove("on");$("painel").setAttribute("aria-hidden","true")}
   $("abrir").onclick=abre;$("fechar").onclick=fecha;$("fundo").onclick=fecha;$("continuar").onclick=fecha;
   document.addEventListener("keydown",function(e){if(e.key==="Escape")fecha()});
-  $("nome").addEventListener("input",function(){$("enviar").href=link()});
+  $("nome").addEventListener("input",atualizaLink);
   document.querySelectorAll("a[data-card]").forEach(function(a){
     a.target="_blank";a.rel="noopener";
     a.addEventListener("click",function(e){if(total()){e.preventDefault();abre()}});
