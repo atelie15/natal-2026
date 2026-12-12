@@ -124,6 +124,16 @@ body.tem-itens > footer{padding-bottom:96px}
 .de label span{flex:none;white-space:nowrap;min-width:36px}
 .de input{margin:0;padding:8px 10px;font-size:.95rem;flex:1;min-width:0}
 .dica{font-size:.85rem;color:var(--suave);padding:10px 0 0}
+.lupa{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(0,0,0,.25);display:grid;place-items:center;cursor:zoom-in;color:var(--verde)}
+.lupa svg{width:24px;height:24px}
+.card .arte img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(8,20,14,.92);display:none;align-items:center;justify-content:center;padding:56px 12px 70px}
+.zoom.on{display:flex}
+.zoom .moldura{width:min(92vmin,900px);height:min(92vmin,900px);overflow:hidden;border-radius:12px;background:#fff;touch-action:none;cursor:zoom-in}
+.zoom.perto .moldura{cursor:zoom-out}
+.zoom img{width:100%;height:100%;object-fit:contain;transition:transform .2s;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none}
+.zoom .x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:1.8rem;line-height:1;cursor:pointer;color:var(--verde)}
+.zoom .dica-z{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#e7efe9;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -156,7 +166,7 @@ body.tem-itens > footer{padding-bottom:96px}
 
       <article class="card">
         <div class="arte">
-          <img src="sagrada-familia.jpg" alt="Card de Natal laranja com a Sagrada Família e a frase: Que a Sagrada Família ilumine seus passos. Feliz Natal! Com carinho, nome do remetente" width="900" height="900" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+          <img src="sagrada-familia.jpg" data-zoom="sagrada-familia-grande.jpg" alt="Card de Natal laranja com a Sagrada Família e a frase: Que a Sagrada Família ilumine seus passos. Feliz Natal! Com carinho, nome do remetente" width="900" height="900" loading="lazy" style="width:100%;height:100%;object-fit:cover">
         </div>
         <div class="info">
           <h3>Sagrada Família</h3>
@@ -221,6 +231,12 @@ body.tem-itens > footer{padding-bottom:96px}
   </footer>
 </aside>
 
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Card ampliado">
+  <button type="button" class="x" id="zoom-x" aria-label="Fechar">×</button>
+  <div class="moldura" id="zoom-m"><img id="zoom-img" alt=""></div>
+  <div class="dica-z">Toque na imagem para aproximar. Arraste para ver os detalhes.</div>
+</div>
+
 <script>
 (function(){
   var NUM="5577991701194",PRECO=1515,car={},ordem=[];
@@ -246,6 +262,7 @@ body.tem-itens > footer{padding-bottom:96px}
     if(d>0){for(var i=0;i<d;i++)car[c].push("")}else{car[c].splice(car[c].length+d,-d)}
     if(!car[c].length){delete car[c];ordem.splice(ordem.indexOf(c),1)}
     desenha();
+
   }
   function desenha(){
     var n=total();
@@ -298,6 +315,30 @@ body.tem-itens > footer{padding-bottom:96px}
     b.addEventListener("click",function(){mudar(b.getAttribute("data-pick"),1)});
   });
   desenha();
+
+  // Lupa
+  var LUPA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+  var Z=$("zoom"),ZI=$("zoom-img"),ZM=$("zoom-m"),perto=false;
+  function origem(x,y){var r=ZM.getBoundingClientRect();ZI.style.transformOrigin=Math.max(0,Math.min(100,(x-r.left)/r.width*100))+"% "+Math.max(0,Math.min(100,(y-r.top)/r.height*100))+"%"}
+  function setPerto(v,x,y){perto=v;Z.classList.toggle("perto",v);if(v&&x!=null)origem(x,y);ZI.style.transform=v?"scale(2.5)":"none"}
+  function abreZoom(img){ZI.src=img.getAttribute("data-zoom")||img.src;ZI.alt=img.alt;setPerto(false);ZI.style.transformOrigin="50% 50%";Z.classList.add("on");$("zoom-x").focus()}
+  function fechaZoom(){Z.classList.remove("on")}
+  document.querySelectorAll(".card .arte").forEach(function(a){
+    var img=a.querySelector("img");if(!img)return;
+    var b=document.createElement("button");b.type="button";b.className="lupa";b.setAttribute("aria-label","Ver card ampliado");b.innerHTML=LUPA;
+    b.onclick=function(){abreZoom(img)};img.onclick=function(){abreZoom(img)};a.appendChild(b);
+  });
+  var arrastou=false,ini=null;
+  ZM.addEventListener("pointerdown",function(e){ini=[e.clientX,e.clientY];arrastou=false});
+  ZM.addEventListener("pointermove",function(e){
+    if(!perto)return;
+    if(e.pointerType==="mouse"&&!ini){origem(e.clientX,e.clientY);return}
+    if(ini&&(Math.abs(e.clientX-ini[0])+Math.abs(e.clientY-ini[1])>6)){arrastou=true;ZI.style.transition="none";origem(e.clientX,e.clientY)}
+  });
+  ZM.addEventListener("pointerup",function(e){ZI.style.transition="";if(!arrastou)setPerto(!perto,e.clientX,e.clientY);ini=null});
+  $("zoom-x").onclick=fechaZoom;
+  Z.addEventListener("click",function(e){if(e.target===Z)fechaZoom()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")fechaZoom()});
   var b=document.getElementById("copy-num");
   b.addEventListener("click",function(){
     function done(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar número"},2000)}
