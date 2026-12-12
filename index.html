@@ -81,6 +81,19 @@ section{padding:64px 0}
 .numero button{font:inherit;font-size:.9rem;font-weight:700;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 14px;cursor:pointer}
 footer{background:var(--verde);color:#cfe0d6;text-align:center;padding:26px 0;font-size:.95rem}
 footer .marca{font-size:1.35rem}
+
+.btn.pick{background:#fff;color:var(--verde);border:2px solid var(--verde-2)}
+.btn.pick[aria-pressed="true"]{background:var(--verde-2);color:#fff}
+.btn.pick[aria-pressed="true"]::before{content:"✓ "}
+.card.sel{outline:3px solid var(--verde-2);outline-offset:-3px}
+.carrinho{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--verde);color:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.2);transform:translateY(110%);transition:transform .25s;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.carrinho.on{transform:none}
+.carrinho .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.carrinho .tot{line-height:1.25}
+.carrinho .tot small{display:block;opacity:.85;font-size:.9rem}
+.carrinho .tot b{font-size:1.25rem;color:var(--ouro)}
+.carrinho .btn{padding:12px 18px}
+body.tem-carrinho footer{padding-bottom:96px}
 </style>
 </head>
 <body>
@@ -107,7 +120,7 @@ footer .marca{font-size:1.35rem}
   <div class="wrap">
     <div class="titulo">
       <h2>Escolha o seu card</h2>
-      <p>Toque em “Quero este” e o pedido já vai pronto no WhatsApp.</p>
+      <p>Toque em “Escolher” nos cards que quiser. Pode escolher mais de um!</p>
     </div>
     <div class="grade">
 
@@ -126,7 +139,7 @@ footer .marca{font-size:1.35rem}
         </div>
         <div class="info">
           <h3>Árvore Dourada</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><a class="btn btn-wa" href="#" data-card="Árvore Dourada">Quero este</a></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Árvore Dourada" aria-pressed="false">Escolher</button></div>
         </div>
       </article>
 
@@ -149,7 +162,7 @@ footer .marca{font-size:1.35rem}
         </div>
         <div class="info">
           <h3>Estrela Guia</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><a class="btn btn-wa" href="#" data-card="Estrela Guia">Quero este</a></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Estrela Guia" aria-pressed="false">Escolher</button></div>
         </div>
       </article>
 
@@ -172,7 +185,7 @@ footer .marca{font-size:1.35rem}
         </div>
         <div class="info">
           <h3>Guirlanda de Paz</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><a class="btn btn-wa" href="#" data-card="Guirlanda de Paz">Quero este</a></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Guirlanda de Paz" aria-pressed="false">Escolher</button></div>
         </div>
       </article>
 
@@ -201,7 +214,7 @@ footer .marca{font-size:1.35rem}
         </div>
         <div class="info">
           <h3>Noite de Belém</h3>
-          <div class="linha"><span class="valor">R$ 15,15</span><a class="btn btn-wa" href="#" data-card="Noite de Belém">Quero este</a></div>
+          <div class="linha"><span class="valor">R$ 15,15</span><button type="button" class="btn pick" data-pick="Noite de Belém" aria-pressed="false">Escolher</button></div>
         </div>
       </article>
 
@@ -213,8 +226,8 @@ footer .marca{font-size:1.35rem}
   <div class="wrap">
     <div class="titulo"><h2>Como funciona</h2></div>
     <div class="passos">
-      <div class="passo"><h3>Escolha o card</h3><p>Veja os modelos acima e toque em “Quero este”.</p></div>
-      <div class="passo"><h3>Fale no WhatsApp</h3><p>A mensagem já vai pronta. Combine o pagamento de R$ 15,15 por card.</p></div>
+      <div class="passo"><h3>Escolha o card</h3><p>Toque em “Escolher” em um ou mais cards. O total aparece embaixo da tela.</p></div>
+      <div class="passo"><h3>Fale no WhatsApp</h3><p>Toque em “Enviar pedido”. A lista dos cards e o total já vão prontos. Combine o pagamento.</p></div>
       <div class="passo"><h3>Receba e envie</h3><p>Você recebe a imagem do card no seu WhatsApp, pronta para mandar para quem quiser.</p></div>
     </div>
   </div>
@@ -238,16 +251,48 @@ footer .marca{font-size:1.35rem}
   Cards de Natal 2026 · Pedidos pelo WhatsApp (77) 99170-1194
 </footer>
 
+<div class="carrinho" id="carrinho" aria-live="polite">
+  <div class="wrap">
+    <div class="tot"><small id="qtd">1 card escolhido</small><b id="total">R$ 15,15</b></div>
+    <a class="btn btn-wa" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido</a>
+  </div>
+</div>
+
 <script>
 (function(){
-  var NUM="5577991701194";
-  document.querySelectorAll("a[data-card]").forEach(function(a){
-    var c=a.getAttribute("data-card");
-    var t=c?"Olá! Quero o card de Natal \""+c+"\" (R$ 15,15)."
-           :"Olá! Quero comprar um card de Natal.";
-    a.href="https://wa.me/"+NUM+"?text="+encodeURIComponent(t);
-    a.target="_blank";a.rel="noopener";
+  var NUM="5577991701194",PRECO=1515,sel=[];
+  function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
+  function msg(){
+    if(!sel.length) return "Olá! Quero comprar cards de Natal.";
+    var t="Olá! Quero estes cards de Natal:\n";
+    sel.forEach(function(c){t+="• "+c+"\n"});
+    t+="\n"+sel.length+(sel.length>1?" cards":" card")+" — total "+brl(PRECO*sel.length);
+    return t;
+  }
+  function link(){return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg())}
+  function atualiza(){
+    var n=sel.length;
+    document.getElementById("qtd").textContent=n+(n>1?" cards escolhidos":" card escolhido");
+    document.getElementById("total").textContent=brl(PRECO*n);
+    document.getElementById("carrinho").classList.toggle("on",n>0);
+    document.body.classList.toggle("tem-carrinho",n>0);
+    var h=link();
+    document.getElementById("enviar").href=h;
+    document.querySelectorAll("a[data-card]").forEach(function(a){a.href=h});
+  }
+  document.querySelectorAll("a[data-card]").forEach(function(a){a.target="_blank";a.rel="noopener"});
+  document.querySelectorAll(".pick").forEach(function(b){
+    b.addEventListener("click",function(){
+      var c=b.getAttribute("data-pick"),i=sel.indexOf(c);
+      if(i<0)sel.push(c);else sel.splice(i,1);
+      var on=i<0;
+      b.setAttribute("aria-pressed",on);
+      b.textContent=on?"Escolhido":"Escolher";
+      b.closest(".card").classList.toggle("sel",on);
+      atualiza();
+    });
   });
+  atualiza();
   var b=document.getElementById("copy-num");
   b.addEventListener("click",function(){
     function done(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar número"},2000)}
