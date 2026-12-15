@@ -48,6 +48,8 @@ a{color:inherit}
 
 /* Seções */
 section{padding:64px 0}
+.figs{padding-top:8px}
+.figs .card .arte{background:#fff}
 .titulo{text-align:center;margin-bottom:36px}
 .titulo h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.9rem,4.5vw,2.8rem);color:var(--verde)}
 .titulo p{color:var(--suave);margin-top:6px;font-size:1.05rem}
@@ -145,7 +147,7 @@ body.tem-itens > footer{padding-bottom:96px}
   <div class="wrap" style="position:relative">
     <div class="marca">Ateliê 15</div>
     <h1>Cards de <em>Natal</em> 2026</h1>
-    <p class="lead">Lindos cards digitais para desejar Feliz Natal a quem você ama. Escolha o seu, peça pelo WhatsApp e receba a imagem pronta para enviar.</p>
+    <p class="lead">Lindos cards digitais e figurinhas com nome para desejar Feliz Natal a quem você ama. Escolha, peça pelo WhatsApp e receba tudo pronto para enviar.</p>
   </div>
 </header>
 
@@ -222,13 +224,44 @@ body.tem-itens > footer{padding-bottom:96px}
   </div>
 </section>
 
+<section id="figurinhas" class="figs">
+  <div class="wrap">
+    <div class="titulo">
+      <h2>Figurinhas com nome</h2>
+      <p>Figurinhas animadas para o WhatsApp, feitas com o nome da pessoa. R$ 9,15 cada.</p>
+    </div>
+    <div class="grade">
+
+      <article class="card">
+        <div class="arte">
+          <img src="figurinha-seja-a-luz.gif" data-zoom="figurinha-seja-a-luz.gif" alt="Figurinha animada amarela com a frase: Não queira ser o brilho. Seja a luz no caminho." width="600" height="600" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+        </div>
+        <div class="info">
+          <h3><span class="num">F001</span>Seja a Luz</h3>
+          <div class="linha"><span class="valor">R$ 9,15</span><button type="button" class="btn pick" data-tipo="fig" data-preco="915" data-pick="F001 – Seja a Luz">Adicionar</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="arte">
+          <img src="figurinha-natal-esperanca.gif" data-zoom="figurinha-natal-esperanca.gif" alt="Figurinha animada colorida com a frase: Natal é esperança que renasce." width="600" height="600" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+        </div>
+        <div class="info">
+          <h3><span class="num">F002</span>Natal é Esperança</h3>
+          <div class="linha"><span class="valor">R$ 9,15</span><button type="button" class="btn pick" data-tipo="fig" data-preco="915" data-pick="F002 – Natal é Esperança">Adicionar</button></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="passos-bg">
   <div class="wrap">
     <div class="titulo"><h2>Como funciona</h2></div>
     <div class="passos">
-      <div class="passo"><h3>Escolha o card</h3><p>Toque em “Adicionar” nos cards que quiser. Eles vão para o seu carrinho.</p></div>
-      <div class="passo"><h3>Fale no WhatsApp</h3><p>Abra o carrinho, escreva o nome de quem envia cada card e toque em “Enviar pelo WhatsApp”. Combine o pagamento.</p></div>
-      <div class="passo"><h3>Receba e envie</h3><p>Você recebe a imagem do card no seu WhatsApp, pronta para mandar para quem quiser.</p></div>
+      <div class="passo"><h3>Escolha o card</h3><p>Toque em “Adicionar” nos cards e figurinhas que quiser. Eles vão para o seu carrinho.</p></div>
+      <div class="passo"><h3>Fale no WhatsApp</h3><p>Abra o carrinho, escreva o nome de quem envia cada card (ou o nome da figurinha) e toque em “Enviar pelo WhatsApp”. Combine o pagamento.</p></div>
+      <div class="passo"><h3>Receba e envie</h3><p>Você recebe os cards e figurinhas no seu WhatsApp, prontos para mandar para quem quiser.</p></div>
     </div>
   </div>
 </section>
@@ -283,21 +316,27 @@ body.tem-itens > footer{padding-bottom:96px}
 
 <script>
 (function(){
-  var NUM="5577991701194",PRECO=1515,car={},ordem=[];
+  var NUM="5577991701194",car={},ordem=[],meta={};
   function $(i){return document.getElementById(i)}
   function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
+  document.querySelectorAll(".pick").forEach(function(b){
+    var fig=b.getAttribute("data-tipo")==="fig";
+    meta[b.getAttribute("data-pick")]={preco:parseInt(b.getAttribute("data-preco")||"1515",10),fig:fig};
+  });
   function total(){var n=0;ordem.forEach(function(c){n+=car[c].length});return n}
-  function plural(n){return n+(n>1?" cards":" card")}
+  function valor(){var v=0;ordem.forEach(function(c){v+=car[c].length*meta[c].preco});return v}
+  function plural(n){return n+(n>1?" itens":" item")}
+  function rot(c){return meta[c].fig?"Nome":"De"}
   function msg(){
     var n=total(),nome=$("nome").value.trim();
     if(!n) return "Olá! Quero comprar cards de Natal.";
-    var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero estes cards de Natal:\n";
+    var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero fazer este pedido:\n";
     ordem.forEach(function(c){
-      var l=car[c];
-      t+="\n• "+l.length+"x "+c+" — "+brl(PRECO*l.length)+"\n";
-      l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+"De: "+(de.trim()||"(sem nome)")+"\n"});
+      var l=car[c],m=meta[c];
+      t+="\n• "+l.length+"x "+(m.fig?"Figurinha ":"Card ")+c+" — "+brl(m.preco*l.length)+"\n";
+      l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
     });
-    return t+"\nTotal: "+plural(n)+" — "+brl(PRECO*n);
+    return t+"\nTotal: "+plural(n)+" — "+brl(valor());
   }
   function link(){return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg())}
   function atualizaLink(){var h=link();$("enviar").href=h;document.querySelectorAll("a[data-card]").forEach(function(a){a.href=h})}
@@ -306,23 +345,29 @@ body.tem-itens > footer{padding-bottom:96px}
     if(d>0){for(var i=0;i<d;i++)car[c].push("")}else{car[c].splice(car[c].length+d,-d)}
     if(!car[c].length){delete car[c];ordem.splice(ordem.indexOf(c),1)}
     desenha();
-
   }
   function desenha(){
-    var n=total();
+    var n=total(),temCard=false,temFig=false;
+    ordem.forEach(function(c){if(meta[c].fig)temFig=true;else temCard=true});
     $("qtd").textContent=plural(n)+" no carrinho";
-    $("total").textContent=$("total2").textContent=brl(PRECO*n);
+    $("total").textContent=$("total2").textContent=brl(valor());
     $("qtd2").textContent=plural(n);
     $("barra").classList.toggle("on",n>0);
     document.body.classList.toggle("tem-itens",n>0);
     var ul=$("itens");ul.innerHTML="";
     if(!n){ul.innerHTML='<li class="vazio">Seu carrinho está vazio.</li>'}
-    else{var d=document.createElement("li");d.className="dica";d.textContent="Escreva em “De:” o nome de quem está enviando cada card. Ele vai aparecer no card.";ul.appendChild(d)}
+    else{
+      var d=document.createElement("li");d.className="dica";
+      var dicas=[];
+      if(temCard)dicas.push("Nos cards, escreva em “De:” o nome de quem está enviando.");
+      if(temFig)dicas.push("Nas figurinhas, escreva em “Nome:” o nome da pessoa que vai aparecer na figurinha.");
+      d.textContent=dicas.join(" ");ul.appendChild(d);
+    }
     ordem.forEach(function(c){
-      var l=car[c],li=document.createElement("li");li.className="item";
+      var l=car[c],m=meta[c],li=document.createElement("li");li.className="item";
       li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button><div class="de"></div>';
-      li.querySelector(".nome").textContent=c;
-      li.querySelector(".sub").textContent=l.length+" × "+brl(PRECO)+" = "+brl(PRECO*l.length);
+      li.querySelector(".nome").textContent=(m.fig?"Figurinha ":"")+c;
+      li.querySelector(".sub").textContent=l.length+" × "+brl(m.preco)+" = "+brl(m.preco*l.length);
       li.querySelector(".qtd span").textContent=l.length;
       var bs=li.querySelectorAll(".qtd button");
       bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
@@ -330,8 +375,8 @@ body.tem-itens > footer{padding-bottom:96px}
       var box=li.querySelector(".de");
       l.forEach(function(v,i){
         var lb=document.createElement("label"),sp=document.createElement("span"),inp=document.createElement("input");
-        sp.textContent=l.length>1?"Card "+(i+1)+" De:":"De:";
-        inp.type="text";inp.placeholder="Nome de quem envia";inp.value=v;inp.maxLength=60;
+        sp.textContent=(l.length>1?(m.fig?"Fig. ":"Card ")+(i+1)+" ":"")+rot(c)+":";
+        inp.type="text";inp.placeholder=m.fig?"Nome na figurinha":"Nome de quem envia";inp.value=v;inp.maxLength=60;
         inp.addEventListener("input",function(){l[i]=inp.value;atualizaLink()});
         lb.appendChild(sp);lb.appendChild(inp);box.appendChild(lb);
       });
