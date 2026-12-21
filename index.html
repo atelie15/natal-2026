@@ -356,7 +356,7 @@ body.tem-itens > footer{padding-bottom:96px}
   function total(){var n=0;ordem.forEach(function(c){n+=car[c].length});return n}
   function valor(){var v=0;ordem.forEach(function(c){v+=car[c].length*meta[c].preco});return v}
   function plural(n){return n+(n>1?" itens":" item")}
-  function rot(c){return meta[c].fig?"Nome":"De"}
+  function rot(c){return (meta[c].fig||meta[c].gif)?"Nome":"De"}
   function msg(){
     var n=total(),nome=$("nome").value.trim();
     if(!n) return "Olá! Quero comprar cards de Natal.";
@@ -364,7 +364,7 @@ body.tem-itens > footer{padding-bottom:96px}
     ordem.forEach(function(c){
       var l=car[c],m=meta[c];
       t+="\n• "+l.length+"x "+(m.gif?"GIF ":(m.fig?"Figurinha ":"Card "))+c+" — "+brl(m.preco*l.length)+"\n";
-      if(!m.gif)l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
+      l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
     });
     return t+"\nTotal: "+plural(n)+" — "+brl(valor());
   }
@@ -378,7 +378,7 @@ body.tem-itens > footer{padding-bottom:96px}
   }
   function desenha(){
     var n=total(),temCard=false,temFig=false;
-    ordem.forEach(function(c){if(meta[c].gif)return;if(meta[c].fig)temFig=true;else temCard=true});
+    var temGif=false;ordem.forEach(function(c){if(meta[c].gif)temGif=true;else if(meta[c].fig)temFig=true;else temCard=true});
     $("qtd").textContent=plural(n)+" no carrinho";
     $("total").textContent=$("total2").textContent=brl(valor());
     $("qtd2").textContent=plural(n);
@@ -390,6 +390,7 @@ body.tem-itens > footer{padding-bottom:96px}
       var d=document.createElement("li");d.className="dica";
       var dicas=[];
       if(temCard)dicas.push("Nos cards, escreva em “De:” o nome de quem está enviando.");
+      if(temGif)dicas.push("Nos GIFs, escreva em “Nome:” o nome da pessoa que vai aparecer no GIF.");
       if(temFig)dicas.push("Nas figurinhas, escreva em “Nome:” o nome da pessoa que vai aparecer na figurinha.");
       if(dicas.length){d.textContent=dicas.join(" ");ul.appendChild(d)}
     }
@@ -403,10 +404,10 @@ body.tem-itens > footer{padding-bottom:96px}
       bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
       li.querySelector(".remover").onclick=function(){mudar(c,-l.length)};
       var box=li.querySelector(".de");
-      if(m.gif)box.remove();else l.forEach(function(v,i){
+      l.forEach(function(v,i){
         var lb=document.createElement("label"),sp=document.createElement("span"),inp=document.createElement("input");
-        sp.textContent=(l.length>1?(m.fig?"Fig. ":"Card ")+(i+1)+" ":"")+rot(c)+":";
-        inp.type="text";inp.placeholder=m.fig?"Nome na figurinha":"Nome de quem envia";inp.value=v;inp.maxLength=60;
+        sp.textContent=(l.length>1?(m.gif?"GIF ":(m.fig?"Fig. ":"Card "))+(i+1)+" ":"")+rot(c)+":";
+        inp.type="text";inp.placeholder=m.gif?"Nome no GIF":(m.fig?"Nome na figurinha":"Nome de quem envia");inp.value=v;inp.maxLength=60;
         inp.addEventListener("input",function(){l[i]=inp.value;atualizaLink()});
         lb.appendChild(sp);lb.appendChild(inp);box.appendChild(lb);
       });
