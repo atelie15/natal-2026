@@ -346,12 +346,12 @@ body.tem-itens > footer{padding-bottom:96px}
   var NUM="5577991701194",car={},ordem=[],meta={};
   function $(i){return document.getElementById(i)}
   function ga(ev,p){try{if(window.gtag)gtag("event",ev,p)}catch(e){}}
-  function itemGA(c,q){var m=meta[c];return {item_id:c.split(" – ")[0],item_name:c,item_category:m.fig?"Figurinha":"Card",price:m.preco/100,quantity:q}}
+  function itemGA(c,q){var m=meta[c];return {item_id:c.split(" – ")[0],item_name:c,item_category:m.gif?"GIF":(m.fig?"Figurinha":"Card"),price:m.preco/100,quantity:q}}
   function itensGA(){return ordem.map(function(c){return itemGA(c,car[c].length)})}
   function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
   document.querySelectorAll(".pick").forEach(function(b){
-    var fig=b.getAttribute("data-tipo")==="fig";
-    meta[b.getAttribute("data-pick")]={preco:parseInt(b.getAttribute("data-preco")||"1515",10),fig:fig};
+    var tp=b.getAttribute("data-tipo");
+    meta[b.getAttribute("data-pick")]={preco:parseInt(b.getAttribute("data-preco")||"1515",10),fig:tp==="fig",gif:tp==="gif"};
   });
   function total(){var n=0;ordem.forEach(function(c){n+=car[c].length});return n}
   function valor(){var v=0;ordem.forEach(function(c){v+=car[c].length*meta[c].preco});return v}
@@ -363,8 +363,8 @@ body.tem-itens > footer{padding-bottom:96px}
     var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero fazer este pedido:\n";
     ordem.forEach(function(c){
       var l=car[c],m=meta[c];
-      t+="\n• "+l.length+"x "+(m.fig?"Figurinha ":"Card ")+c+" — "+brl(m.preco*l.length)+"\n";
-      l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
+      t+="\n• "+l.length+"x "+(m.gif?"GIF ":(m.fig?"Figurinha ":"Card "))+c+" — "+brl(m.preco*l.length)+"\n";
+      if(!m.gif)l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
     });
     return t+"\nTotal: "+plural(n)+" — "+brl(valor());
   }
@@ -378,7 +378,7 @@ body.tem-itens > footer{padding-bottom:96px}
   }
   function desenha(){
     var n=total(),temCard=false,temFig=false;
-    ordem.forEach(function(c){if(meta[c].fig)temFig=true;else temCard=true});
+    ordem.forEach(function(c){if(meta[c].gif)return;if(meta[c].fig)temFig=true;else temCard=true});
     $("qtd").textContent=plural(n)+" no carrinho";
     $("total").textContent=$("total2").textContent=brl(valor());
     $("qtd2").textContent=plural(n);
@@ -391,19 +391,19 @@ body.tem-itens > footer{padding-bottom:96px}
       var dicas=[];
       if(temCard)dicas.push("Nos cards, escreva em “De:” o nome de quem está enviando.");
       if(temFig)dicas.push("Nas figurinhas, escreva em “Nome:” o nome da pessoa que vai aparecer na figurinha.");
-      d.textContent=dicas.join(" ");ul.appendChild(d);
+      if(dicas.length){d.textContent=dicas.join(" ");ul.appendChild(d)}
     }
     ordem.forEach(function(c){
       var l=car[c],m=meta[c],li=document.createElement("li");li.className="item";
       li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button><div class="de"></div>';
-      li.querySelector(".nome").textContent=(m.fig?"Figurinha ":"")+c;
+      li.querySelector(".nome").textContent=(m.gif?"GIF ":(m.fig?"Figurinha ":""))+c;
       li.querySelector(".sub").textContent=l.length+" × "+brl(m.preco)+" = "+brl(m.preco*l.length);
       li.querySelector(".qtd span").textContent=l.length;
       var bs=li.querySelectorAll(".qtd button");
       bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
       li.querySelector(".remover").onclick=function(){mudar(c,-l.length)};
       var box=li.querySelector(".de");
-      l.forEach(function(v,i){
+      if(m.gif)box.remove();else l.forEach(function(v,i){
         var lb=document.createElement("label"),sp=document.createElement("span"),inp=document.createElement("input");
         sp.textContent=(l.length>1?(m.fig?"Fig. ":"Card ")+(i+1)+" ":"")+rot(c)+":";
         inp.type="text";inp.placeholder=m.fig?"Nome na figurinha":"Nome de quem envia";inp.value=v;inp.maxLength=60;
