@@ -58,7 +58,7 @@ a{color:inherit}
 section{padding:64px 0}
 .figs{padding-top:8px}
 #gifs .card .arte{aspect-ratio:4/5}
-#gifs .lupa{top:10px;bottom:auto}
+#gifs .lupa,#foto-familia .lupa{top:10px;bottom:auto}
 .figs .card .arte{background:#fff}
 .titulo{text-align:center;margin-bottom:36px}
 .titulo h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.9rem,4.5vw,2.8rem);color:var(--verde)}
@@ -327,6 +327,27 @@ body.tem-itens > footer{padding-bottom:96px}
   </div>
 </section>
 
+<section id="foto-familia" class="figs">
+  <div class="wrap">
+    <div class="titulo">
+      <h2>Figurinha com foto da família</h2>
+      <p>Figurinha personalizada com a foto da sua família em movimento: você envia a foto e nós colocamos o gorro de Papai Noel, como no modelo. Ideal para enviar no Natal. R$ 20,15.</p>
+    </div>
+    <div class="grade">
+
+      <article class="card">
+        <div class="arte">
+          <video src="foto-familia-modelo.mp4" poster="foto-familia-modelo-capa.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Modelo de figurinha animada: casal sorrindo com gorros de Papai Noel batendo palmas e a frase Feliz Natal!" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+        </div>
+        <div class="info">
+          <h3><span class="num">P001</span>Família com Gorro de Papai Noel</h3>
+          <div class="linha"><span class="valor">R$ 20,15</span><button type="button" class="btn pick" data-tipo="foto" data-preco="2015" data-pick="P001 – Figurinha com foto da família">Adicionar</button></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="passos-bg">
   <div class="wrap">
     <div class="titulo"><h2>Como funciona</h2></div>
@@ -391,12 +412,12 @@ body.tem-itens > footer{padding-bottom:96px}
   var NUM="5577991701194",car={},ordem=[],meta={};
   function $(i){return document.getElementById(i)}
   function ga(ev,p){try{if(window.gtag)gtag("event",ev,p)}catch(e){}}
-  function itemGA(c,q){var m=meta[c];return {item_id:c.split(" – ")[0],item_name:c,item_category:m.gif?"GIF":(m.fig?"Figurinha":"Card"),price:m.preco/100,quantity:q}}
+  function itemGA(c,q){var m=meta[c];return {item_id:c.split(" – ")[0],item_name:c,item_category:m.foto?"Foto da família":(m.gif?"GIF":(m.fig?"Figurinha":"Card")),price:m.preco/100,quantity:q}}
   function itensGA(){return ordem.map(function(c){return itemGA(c,car[c].length)})}
   function brl(c){return "R$ "+(c/100).toFixed(2).replace(".",",")}
   document.querySelectorAll(".pick").forEach(function(b){
     var tp=b.getAttribute("data-tipo");
-    meta[b.getAttribute("data-pick")]={preco:parseInt(b.getAttribute("data-preco")||"1515",10),fig:tp==="fig",gif:tp==="gif"};
+    meta[b.getAttribute("data-pick")]={preco:parseInt(b.getAttribute("data-preco")||"1515",10),fig:tp==="fig",gif:tp==="gif",foto:tp==="foto"};
   });
   function total(){var n=0;ordem.forEach(function(c){n+=car[c].length});return n}
   function valor(){var v=0;ordem.forEach(function(c){v+=car[c].length*meta[c].preco});return v}
@@ -408,7 +429,8 @@ body.tem-itens > footer{padding-bottom:96px}
     var t="Olá!"+(nome?" Sou "+nome+".":"")+" Quero fazer este pedido:\n";
     ordem.forEach(function(c){
       var l=car[c],m=meta[c];
-      t+="\n• "+l.length+"x "+(m.gif?"GIF ":(m.fig?"Figurinha ":"Card "))+c+" — "+brl(m.preco*l.length)+"\n";
+      t+="\n• "+l.length+"x "+(m.foto?"":(m.gif?"GIF ":(m.fig?"Figurinha ":"Card ")))+c+" — "+brl(m.preco*l.length)+"\n";
+      if(m.foto){t+="   📷 Vou enviar "+(l.length>1?"as fotos":"a foto")+" da família aqui no WhatsApp.\n";return}
       l.forEach(function(de,i){t+="   "+(l.length>1?(i+1)+") ":"")+rot(c)+": "+(de.trim()||"(sem nome)")+"\n"});
     });
     return t+"\nTotal: "+plural(n)+" — "+brl(valor());
@@ -423,7 +445,7 @@ body.tem-itens > footer{padding-bottom:96px}
   }
   function desenha(){
     var n=total(),temCard=false,temFig=false;
-    var temGif=false;ordem.forEach(function(c){if(meta[c].gif)temGif=true;else if(meta[c].fig)temFig=true;else temCard=true});
+    var temGif=false,temFoto=false;ordem.forEach(function(c){if(meta[c].foto)temFoto=true;else if(meta[c].gif)temGif=true;else if(meta[c].fig)temFig=true;else temCard=true});
     $("qtd").textContent=plural(n)+" no carrinho";
     $("total").textContent=$("total2").textContent=brl(valor());
     $("qtd2").textContent=plural(n);
@@ -435,6 +457,7 @@ body.tem-itens > footer{padding-bottom:96px}
       var d=document.createElement("li");d.className="dica";
       var dicas=[];
       if(temCard)dicas.push("Nos cards, escreva em “De:” o nome de quem está enviando.");
+      if(temFoto)dicas.push("Na figurinha com foto, você envia a foto da família pelo WhatsApp depois de fazer o pedido.");
       if(temGif)dicas.push("Nos GIFs, escreva em “Nome:” o nome da pessoa que vai aparecer no GIF.");
       if(temFig)dicas.push("Nas figurinhas, escreva em “Nome:” o nome da pessoa que vai aparecer na figurinha.");
       if(dicas.length){d.textContent=dicas.join(" ");ul.appendChild(d)}
@@ -442,14 +465,15 @@ body.tem-itens > footer{padding-bottom:96px}
     ordem.forEach(function(c){
       var l=car[c],m=meta[c],li=document.createElement("li");li.className="item";
       li.innerHTML='<div><div class="nome"></div><div class="sub"></div></div><div class="qtd"><button type="button" aria-label="Diminuir">−</button><span></span><button type="button" aria-label="Aumentar">+</button></div><button type="button" class="remover">Remover</button><div class="de"></div>';
-      li.querySelector(".nome").textContent=(m.gif?"GIF ":(m.fig?"Figurinha ":""))+c;
+      li.querySelector(".nome").textContent=(m.foto?"":(m.gif?"GIF ":(m.fig?"Figurinha ":"")))+c;
       li.querySelector(".sub").textContent=l.length+" × "+brl(m.preco)+" = "+brl(m.preco*l.length);
       li.querySelector(".qtd span").textContent=l.length;
       var bs=li.querySelectorAll(".qtd button");
       bs[0].onclick=function(){mudar(c,-1)};bs[1].onclick=function(){mudar(c,1)};
       li.querySelector(".remover").onclick=function(){mudar(c,-l.length)};
       var box=li.querySelector(".de");
-      l.forEach(function(v,i){
+      if(m.foto){box.textContent="📷 Depois de enviar o pedido, mande a foto da família na conversa do WhatsApp.";box.style.fontWeight="600";box.style.color="var(--verde)"}
+      else l.forEach(function(v,i){
         var lb=document.createElement("label"),sp=document.createElement("span"),inp=document.createElement("input");
         sp.textContent=(l.length>1?(m.gif?"GIF ":(m.fig?"Fig. ":"Card "))+(i+1)+" ":"")+rot(c)+":";
         inp.type="text";inp.placeholder=m.gif?"Nome no GIF":(m.fig?"Nome na figurinha":"Nome de quem envia");inp.value=v;inp.maxLength=60;
