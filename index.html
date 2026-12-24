@@ -61,7 +61,11 @@ section{padding:64px 0}
 #gifs .card .arte{aspect-ratio:4/5}
 #gifs .lupa{top:10px;bottom:auto}
 #foto-familia{padding-top:64px}
-#foto-familia .grade{grid-template-columns:minmax(0,230px)}
+#foto-familia .grade{grid-template-columns:minmax(0,484px)}
+#foto-familia .card .arte.modelos{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#fff}
+#foto-familia .modelos figure{margin:0;position:relative}
+#foto-familia .modelos video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:10px}
+#foto-familia .modelos figcaption{text-align:center;color:var(--suave);font-weight:700;font-size:.8rem;padding-top:4px}
 #foto-familia .card .arte video{cursor:default}
 #foto-familia .card h3{font-size:1.1rem}
 .figs .card .arte{background:#fff}
@@ -172,16 +176,17 @@ body.tem-itens > footer{padding-bottom:96px}
   <div class="wrap">
     <div class="titulo">
       <h2>Figurinha com foto da família</h2>
-      <p>Figurinha personalizada com a foto da sua família em movimento: você envia a foto, e nós colocamos o gorro de Papai Noel e damos movimento à foto, como no modelo. Ideal para enviar no Natal. R$ 20,15.</p>
+      <p>Figurinha personalizada com a foto da sua família em movimento: você envia a foto, e nós colocamos o gorro de Papai Noel e damos movimento à foto, como nos modelos. Ideal para enviar no Natal. R$ 20,15.</p>
     </div>
     <div class="grade">
 
       <article class="card">
-        <div class="arte">
-          <video src="foto-familia-modelo.mp4" poster="foto-familia-modelo-capa.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Modelo de figurinha animada: casal sorrindo com gorros de Papai Noel batendo palmas e a frase Feliz Natal!" style="width:100%;height:100%;object-fit:cover;display:block"></video>
+        <div class="arte modelos">
+          <figure><video src="foto-familia-modelo.mp4" poster="foto-familia-modelo-capa.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Modelo 1 de figurinha animada: casal sorrindo com gorros de Papai Noel batendo palmas e a frase Feliz Natal!"></video><figcaption>Modelo 1</figcaption></figure>
+          <figure><video src="foto-familia-modelo-2.mp4" poster="foto-familia-modelo-2-capa.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Modelo 2 de figurinha animada: família com gorros de Papai Noel acenando num jardim e a frase Feliz Natal"></video><figcaption>Modelo 2</figcaption></figure>
         </div>
         <div class="info">
-          <h3><span class="num">P001</span>Família com Gorro de Papai Noel</h3>
+          <h3><span class="num">P001</span>Figurinha com foto da família</h3>
           <div class="linha"><span class="valor">R$ 20,15</span><button type="button" class="btn pick" data-tipo="foto" data-preco="2015" data-pick="P001 – Figurinha com foto da família">Adicionar</button></div>
         </div>
       </article>
